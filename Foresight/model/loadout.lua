@@ -332,6 +332,22 @@ function Loadout:build()
                    if avg < 0 then avg = 0 end
                    return avg / swing
                end }
+    -- Real ranged white DPS (S59, mirrors the v0.34.0 melee lens fix): the sheet's
+    -- ranged range already contains the snapshot RAP, so only MARGINAL what-if RAP
+    -- folds back (the 14-AP substitution law) at the weapon's own speed (ranged
+    -- haste not modeled yet (p)). 0 when no ranged weapon was scanned - the
+    -- dimension then stays on its honest stat index.
+    local rAvg = ((s.rangedDamageMin or 0) + (s.rangedDamageMax or 0)) / 2
+    local rSpeed = s.rangedSpeed or 0
+    g:addNode{ id = "mech.rangedWhiteDps", kind = "mechanic",
+               formula = function(get)
+                   if rSpeed <= 0 or rAvg <= 0 then return 0 end
+                   local avg = rAvg
+                       + (get("stat.rangedAttackPower") - (s.stats.rangedAttackPower or 0))
+                       / 14 * rSpeed
+                   if avg < 0 then avg = 0 end
+                   return avg / rSpeed
+               end }
     -- Pool maxima: the LIVE sheet value is the base (it already contains every rule
     -- the server applies - the classic per-point formulas overstate low levels); only
     -- the MARGINAL stat change converts at 10 hp/stamina and 15 mana/int ((p)).

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.69.0 - 2026-12-06 (the missing 51st point + an honest ranged lens)
+
+Both fixes come straight from CurseForge reports - thank you, Kamikatze3D and
+chefryno (S59):
+
+- **The planner's missing talent point.** Two independent reports were right:
+  the first point lands AT level 10 and one follows per level - 51 points at
+  60, not 50. The budget rule was off by one (`level-9` now; the legacy-talent
+  variant keeps its +5 at `level-4`). Future-level plans, the planner header,
+  and preset legality all follow.
+- **Ranged DPS is no longer a different animal from melee.** The Orc Hunter
+  report ("Ranged 597 vs melee 77.2") exposed that the ranged lens was still a
+  RAP-only stat index with no weapon damage - the exact shape the v0.34.0 melee
+  fix removed. With a ranged weapon equipped, Ranged DPS now rides your REAL
+  scanned weapon (score/10 ~ your actual ranged white DPS, the same band as
+  melee), marginal RAP folds by the 14-AP substitution law, and a
+  better-but-slower bow finally scores higher (the inversion gate, ranged
+  edition). Without a ranged weapon the honest stat index remains.
+- Coming next (also from the comments): full in-UI configurability so nothing
+  needs a slash command.
+- Ship gate: Forever 332/332, Classic 286/286.
+
+*Features:* UI-talent-planner, GRAPH-dimensions
+
 ## 0.68.0 - 2026-11-12 (bag arrows + the worth-wearing nudge)
 
 The at-a-glance layer (S58; the arrow recipe from the Polestar deep read -

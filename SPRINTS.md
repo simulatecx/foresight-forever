@@ -70,6 +70,7 @@ Three pillars shipped, verified on Forever, and published to CurseForge/Wago/Git
 | S56 Cap & boss-frame derived insights (SinStats-inspired; roadmap item 1) | 3 | ☑ |
 | S57 Spec-reactive guidance (Prot loop + spec-aware auto goal) + Polestar upgrade framing | 3 | ☑ |
 | S58 Bag arrows + wear nudge + too-high honesty + model fixes (hp5/schools/defense/why) | 3 | ☑ |
+| S59 CF comment audit: the 51st talent point + the real ranged lens (user reports) | 3 | ☑ |
 
 ## Active / next
 
@@ -93,6 +94,36 @@ Three pillars shipped, verified on Forever, and published to CurseForge/Wago/Git
 > im logging out"). v0.54.0 now ALSO carries the 174/175 converter decode fix (caught
 > via the first single-aura converters) + planner EXAMPLE BUILDS (S48). Dual gate
 > 305/305 + 260/260. SHIPPING v0.54.0 as the day-1 patch (tag + CurseForge/GitHub).
+
+### S59 - CF comment audit: the 51st point + the real ranged lens ☑ (2026-12-06) -> 0.69.0
+Owner: "check out the comments, lets audit - check others as we have in the past and
+update." Source: CurseForge comments (11 total; 4 readable from the owner's
+screenshot - CF comment pages are Cloudflare-walled to us, the rest need owner
+screenshots). Reports handled:
+*Fit & Overlap - Category MODEL/GRAPH bug fixes from field reports. Verdict: FIX
+TB.budget (UI-talent-planner) + the rangedDps dimension (GRAPH-dimensions). No new
+surfaces, no new data.*
+☑ REPORT 1 (Kamikatze3D + chefryno, independent): planner one point short - 51
+  points at 60, not 50 (first point lands AT level 10). TB.budget level-10 ->
+  level-9; legacy keeps its +5 spacing (level-4, opens at 5). Owner had publicly
+  acknowledged ("The missing point is a problem"). Budget selftest re-pinned
+  (21/26 @ 30, 51/56 @ 60, edges). Preset legality unaffected (51 >= old spends).
+☑ REPORT 2 (chefryno, Orc Hunter): "Ranged 597 vs melee 77.2 - one looks wrong."
+  Root cause REAL: rangedDps was still the pre-v0.34.0 RAP-only index (no weapon
+  damage - the exact inversion trap melee had). Snapshot now scans the ranged
+  weapon (UnitRangedDamage speed/min/max, Guards), mech.rangedWhiteDps mirrors the
+  melee fix (marginal RAP via the 14-AP substitution law), and the lens rides the
+  SAME x10 white-DPS band as melee when a ranged weapon exists - the two numbers
+  are finally comparable. No-ranged-weapon keeps the honest stat index (unit
+  string says which). Selftest: exact band, marginal RAP +14 = +10 score, the
+  ranged inversion gate, legacy-index fallback.
+☐ REPORT 3 (chefryno): "changing things in the UI and not with commands" - owner
+  publicly promised "UI updates shortly". GROOMED NEXT: the UI-configurability
+  audit - every slash-settable control reachable in the options GUI (gearGoal
+  picker is the main gap; most toggles already have GUI checkboxes - possibly a
+  discoverability problem too: the options button lives on the char-sheet FS row).
+☐ FOLLOW-UP: the other 7 CF comments are unread (Cloudflare) - owner screenshots
+  them next review pass, same audit treatment.
 
 ### S58 - Bag arrows + worth-wearing nudge + too-high honesty ☑ (2026-11-12) -> 0.68.0
 SHIP NOTE: owner-authorized tag WITHOUT the in-game pass ("do the curse deployment

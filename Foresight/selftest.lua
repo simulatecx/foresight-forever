@@ -3355,14 +3355,48 @@ function HM.runSelftest(out)
         return ok
     end)())
 
-    check("talent budget: future-level + legacy (20 @ lv30, 25 with legacy; 50/55 @ 60)", (function()
+    check("talent budget: first point AT 10, 51 @ 60 (field-corrected; legacy +5)", (function()
         local TB = HM.TalentBuild
         if not TB then return false, "no TalentBuild" end
-        -- Forever model (owner-stated): points = level-10, or level-5 with the legacy talent.
-        return TB.budget(30, false) == 20 and TB.budget(30, true) == 25
-            and TB.budget(60, false) == 50 and TB.budget(60, true) == 55
-            and TB.budget(9, false) == 0 and TB.budget(5, true) == 0
-            and TB.budget(10, false) == 0 and TB.budget(11, false) == 1
+        -- FIELD CORRECTION 2026-12-06 (two CurseForge reports, owner-confirmed):
+        -- 51 points at 60 - the first point lands AT level 10. Legacy opens at 5.
+        return TB.budget(30, false) == 21 and TB.budget(30, true) == 26
+            and TB.budget(60, false) == 51 and TB.budget(60, true) == 56
+            and TB.budget(9, false) == 0 and TB.budget(4, true) == 0
+            and TB.budget(5, true) == 1
+            and TB.budget(10, false) == 1 and TB.budget(11, false) == 2
+    end)())
+    check("ranged lens rides the real weapon when scanned (S59, the Orc Hunter report)", (function()
+        -- Old shape: (100 + RAP/14*10) - a stat index with NO weapon damage (the
+        -- v0.34.0 melee trap, still live on ranged - CF report: "Ranged 597 vs
+        -- melee 77.2"). With a ranged weapon scanned the lens now shares melee's
+        -- x10 white-DPS band; without one the honest stat index remains.
+        local snap = testSnapshot()
+        snap.classToken = "HUNTER"
+        snap.rangedSpeed = 2.8
+        snap.rangedDamageMin, snap.rangedDamageMax = 80, 120
+        snap.stats.rangedAttackPower = 300
+        snap.stats.rangedCritPct = 0
+        local lo = HM.Loadout.fromSnapshot(snap)
+        local r = HM.Impact.evaluate(lo)
+        local want = (100 / 2.8) * 10 -- avg 100 at 2.8 speed, x10 band
+        if math.abs(r.rangedDps.score - want) > 0.5 then
+            return false, ("score %s vs %s"):format(r.rangedDps.score, want)
+        end
+        -- marginal RAP folds by the substitution law: +14 RAP = +1 DPS = +10 score
+        local up = HM.Impact.evaluate(lo:withStatDelta("rangedAttackPower", 14, "test"))
+        local d = up.rangedDps.score - r.rangedDps.score
+        if math.abs(d - 10) > 0.1 then return false, "marginal RAP " .. tostring(d) end
+        -- a better-but-slower ranged weapon scores HIGHER (inversion gate, ranged)
+        local slow = testSnapshot(); slow.classToken = "HUNTER"
+        slow.rangedSpeed = 3.2; slow.rangedDamageMin, slow.rangedDamageMax = 110, 160
+        local fast = testSnapshot(); fast.classToken = "HUNTER"
+        fast.rangedSpeed = 1.8; fast.rangedDamageMin, fast.rangedDamageMax = 40, 60
+        local sScore = HM.Impact.evaluate(HM.Loadout.fromSnapshot(slow)).rangedDps.score
+        local fScore = HM.Impact.evaluate(HM.Loadout.fromSnapshot(fast)).rangedDps.score
+        if not (sScore > fScore) then return false, "ranged inversion gate" end
+        -- no ranged weapon scanned: the legacy stat index still answers
+        return HM.Impact.evaluate(HM.Loadout.fromSnapshot(testSnapshot())).rangedDps.score > 0
     end)())
     check("planner renders FOREVER talents (trait nodes mapped to the grid, all 9 classes)", (function()
         local TB = HM.TalentBuild

@@ -92,6 +92,13 @@ function Snapshot.capture()
         -- comparison and future proc expected-values sit on.
         weaponDamageMin = Guards.number(Guards.select(1, _G.UnitDamage, "player")) or 0,
         weaponDamageMax = Guards.number(Guards.select(2, _G.UnitDamage, "player")) or 0,
+        -- Ranged weapon (S59, the Orc Hunter field report: "Ranged 597 vs melee
+        -- 77.2" - the ranged lens was a RAP-only index with NO weapon damage, the
+        -- exact v0.34.0 melee trap). UnitRangedDamage #1/#2/#3 = speed/min/max;
+        -- 0/absent (no ranged weapon) keeps the lens on its honest stat index.
+        rangedSpeed = Guards.number(Guards.select(1, _G.UnitRangedDamage, "player")) or 0,
+        rangedDamageMin = Guards.number(Guards.select(2, _G.UnitRangedDamage, "player")) or 0,
+        rangedDamageMax = Guards.number(Guards.select(3, _G.UnitRangedDamage, "player")) or 0,
         talents = Snapshot.captureTalents(),
     }
     -- Race (racial-impact modelling): UnitRace #2 is the locale-free token ("Scourge"

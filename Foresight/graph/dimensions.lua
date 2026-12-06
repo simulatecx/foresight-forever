@@ -41,11 +41,21 @@ D.list = {
     {
         id = "rangedDps",
         label = "Ranged DPS",
-        unit = "throughput index",
+        -- S59 (the Orc Hunter CF report "Ranged 597 vs melee 77.2"): the old score
+        -- was a RAP-only index with NO weapon damage - the exact shape the v0.34.0
+        -- melee fix removed - so it was incomparable with the melee lens and blind
+        -- to ranged weapon swaps. With a scanned ranged weapon it now rides real
+        -- white DPS on the SAME x10 band as melee; without one (casters, fixtures)
+        -- it keeps the honest stat index.
+        unit = "white-DPS index when a ranged weapon is scanned (score/10 ~ real ranged DPS); stat index otherwise (p)",
         score = function(get)
-            local rap = get("stat.rangedAttackPower")
             local crit = get("stat.rangedCritPct")
             local throughput = get("agg.rangedThroughputPct")
+            local white = get("mech.rangedWhiteDps")
+            if white and white > 0 then
+                return white * 10 * (1 + crit / 100) * (1 + throughput / 100)
+            end
+            local rap = get("stat.rangedAttackPower")
             return (100 + rap / 14 * 10) * (1 + crit / 100) * (1 + throughput / 100)
         end,
     },

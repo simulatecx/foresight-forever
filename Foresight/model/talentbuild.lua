@@ -10,7 +10,7 @@ if not HM then HM = _G.Foresight or {}; _G.Foresight = HM end
 local TB = {}
 HM.TalentBuild = TB
 
-TB.MAX_LEVEL = 60          -- level cap; points = level-10 (level-5 with the legacy talent)
+TB.MAX_LEVEL = 60          -- level cap; points = level-9 (51 @ 60; level-4 with the legacy talent)
 TB.POINTS_PER_TIER = 5     -- points in LOWER tiers needed to unlock a tier (0-based tiers)
 
 local function gen() return HM.gen or {} end
@@ -124,12 +124,14 @@ function TB.totalPoints(build)
     return n
 end
 
--- Talent points available at a level. Forever's tree unlocks at level 10 (first point at 11),
--- or at level 5 with a LEGACY TALENT slotted (first point at 6, +5 points) - so a level-30
--- plan has 20 points, 25 with legacy (owner-stated, forever-presumed; the beta probe confirms).
+-- Talent points available at a level. FIELD-CORRECTED 2026-12-06 (two independent
+-- CurseForge reports, owner-confirmed): the first point lands AT level 10 and one
+-- follows per level - 51 points at 60, not 50 (the old level-10 rule was off by
+-- one). With a LEGACY TALENT slotted the tree opens at level 5 (+5 points, the
+-- same spacing: level-4). forever-presumed until the owner's in-game count.
 -- 2nd arg = legacy (bool). Lets you plan a FUTURE build with the points you'd have then.
 function TB.budget(level, legacy)
-    return math.max(0, (tonumber(level) or 0) - (legacy and 5 or 10))
+    return math.max(0, (tonumber(level) or 0) - (legacy and 4 or 9))
 end
 
 -- Why a talent is locked, purely from the build (nil = allocatable). Does NOT check maxRank.
